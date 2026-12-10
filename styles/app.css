@@ -172,20 +172,6 @@ kbd {
 .app-head .page-sub + .page-sub { margin-top: 12px; }
 
 
-/* The table of option meanings under the tool */
-.explain { max-width: var(--wrap); margin: 56px auto 0; }
-.explain > h2, .explain > h3, .explain > p, .explain > .kicker { max-width: var(--text); }
-.explain .kicker { font-family: var(--font-mono); font-size: 13px; color: var(--accent); margin-bottom: 10px; }
-.explain h3 { font-size: 22px; line-height: 1.3; margin: 30px 0 10px; font-weight: 600; }
-.explain-lead { font-size: 19px; line-height: 1.66; color: var(--ink-2); margin: 0; }
-.table-wrap { overflow-x: auto; }
-.explain-table { border-collapse: collapse; width: 100%; max-width: 980px; font-size: 16.5px; line-height: 1.5; }
-.explain-table th, .explain-table td { text-align: left; vertical-align: top; padding: 9px 16px 9px 0; border-bottom: 1px solid var(--line); }
-.explain-table th { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; color: var(--ink-3); letter-spacing: .02em; }
-.explain-table td { color: var(--ink-2); }
-.explain-table td:first-child { white-space: nowrap; width: 1%; padding-right: 28px; }
-.explain-table code { font-family: var(--font-mono); font-size: 13.5px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; color: var(--ink); }
-
 /* One tooltip for the option buttons (src/tooltip.ts) */
 .option-tip { position: fixed; z-index: 60; max-width: 340px; padding: 8px 11px; border-radius: 7px; background: var(--ink); color: var(--bg);
   font-family: var(--font-serif); font-size: 14.5px; line-height: 1.45; pointer-events: none; box-shadow: 0 6px 22px rgba(0, 0, 0, .18); }

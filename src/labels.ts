@@ -1,6 +1,5 @@
 // Plain-language meanings of the projection and attribute names in the data files.
-// The buttons keep the names as they are. These texts appear when a button is hovered or focused,
-// and the table under the tool lists the same meanings.
+// The buttons keep the names as they are. These texts appear when a button is hovered or focused.
 
 const LAYOUT_TIPS: {[name: string]: string} = {
 	"LatentSpace": "My CNN design space. The 2-D bottleneck of my 3-D CNN, trained to predict each particle's performance from its shape.",
