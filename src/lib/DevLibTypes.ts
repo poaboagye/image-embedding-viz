@@ -15,7 +15,8 @@ export interface Margin {
 
 export interface ButtonProps {
 	displayName: string,
-	callback: Function
+	callback: Function,
+	tip?: string
 }
 
 export type SvgSelection = d3.Selection<SVGElement, any, Element, any>;

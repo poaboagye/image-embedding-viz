@@ -3,6 +3,7 @@ import {DevlibAlgo} from './lib/DevlibAlgo';
 import {HtmlSelection, ButtonProps} from './lib/DevLibTypes';
 import {OptionSelect} from './lib/OptionSelect';
 import {pointWithImage, imageLookup, imageOffset, attributeSelector} from './types';
+import {attributeTip} from './labels';
 import { AttributeData } from './AttributeData';
 
 export class ImageDetails {
@@ -156,16 +157,17 @@ export class ImageDetails {
 
 		this.detailsContainerSelect.append("h4")
 			.text(d.image);
+		const fmt = d3.format(".4~g");
 		this.detailsContainerSelect.append("p")
-			.text(`x: ${d.x}`);
+			.text(`x: ${fmt(d.x)}`);
 		this.detailsContainerSelect.append("p")
-			.text(`y: ${d.y}`);
+			.text(`y: ${fmt(d.y)}`);
 
 		for (let attr in d.attributes)
 		{
 			let attrObj = d.attributes[attr];
 			this.detailsContainerSelect.append("p")
-				.text(`${attrObj.displayName}: ${attrObj.value}`);
+				.text(`${attrObj.displayName.trim()}: ${fmt(attrObj.value)}`);
 		}
 
 		// The popup is position: fixed (styles/app.css), so it is placed in viewport coordinates: under the image, or
@@ -264,6 +266,7 @@ export class ImageDetails {
 
 		let newButton: ButtonProps = {
 			displayName: distanceButtonName,
+			tip: attributeTip(distanceButtonName),
 			callback: () => this.onChangeToDistanceToSelection(point)
 		};
 		this.sortOptions.replaceButton(distanceButtonName, newButton);

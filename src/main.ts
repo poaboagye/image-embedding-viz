@@ -4,6 +4,9 @@ import { ImageDetails } from './ImageDetails';
 import { AttributeData } from './AttributeData';
 import { DatasetSelector, DatasetAttributes, ProjectionAttributes} from './DatasetSelector';
 import { pointWithImage, imageLookup } from './types';
+import { installTooltips } from './tooltip';
+
+installTooltips();
 import { scaleBand, color } from 'd3';
 import { onThemeChange } from './theme';
 

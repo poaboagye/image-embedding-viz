@@ -1,6 +1,7 @@
 import * as d3 from 'd3';
 import {HtmlSelection, ButtonProps} from './lib/DevLibTypes';
 import {OptionSelect} from './lib/OptionSelect';
+import {layoutTip} from './labels';
 
 export interface DatasetAttributes
 {
@@ -73,6 +74,7 @@ export class DatasetSelector {
 		{
 			let buttonProps: ButtonProps = {
 				displayName: proj.displayName,
+				tip: layoutTip(proj.displayName),
 				callback: () =>
 				{
 					this.selectionChangeCallback(dataSelection, proj);

@@ -1,5 +1,6 @@
 import {ButtonProps} from './lib/DevLibTypes';
 import {pointWithImage, attributeSelector} from './types';
+import {attributeTip} from './labels';
 
 
 export class AttributeData {
@@ -141,6 +142,20 @@ export class AttributeData {
 				}
 			};
 			buttonPropList.push(buttonProps);
+		}
+		// A short meaning for each button, shown on hover or focus. A value that is the same for every particle says so.
+		for (let buttonProps of buttonPropList)
+		{
+			let tip = attributeTip(buttonProps.displayName);
+			if (buttonProps.displayName !== "None")
+			{
+				const [lo, hi] = this.getMinMax(buttonProps.displayName);
+				if (lo === hi)
+				{
+					tip = `${tip} It is ${+lo.toPrecision(4)} for every particle.`.trim();
+				}
+			}
+			buttonProps.tip = tip;
 		}
 		return buttonPropList;
 	}

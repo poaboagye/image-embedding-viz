@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Image Embedding Viz · Prince Osei Aboagye</title>
-<meta name="description" content="An interactive scatter plot of image embeddings: select points to see their images, switch between projections and colour the points by an attribute.">
+<title>Latent Space Visualization of Designs · Prince Osei Aboagye</title>
+<meta name="description" content="My research on learned design spaces. A neural network places 5,434 supershape particles in a 2-D space that predicts their performance, and you can explore it here.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235a52d5'/%3E%3Ctext x='32' y='44' font-family='Georgia, serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
 <script>
 (function(){ var t=null;var q=(location.search.match(/[?&]theme=(light|dark)/)||[])[1];try{t=q||localStorage.getItem('theme')}catch(e){t=q||null}
@@ -33,10 +33,11 @@ document.documentElement.setAttribute('data-theme',t)})();
 </header>
 <main id="main">
 <section class="page-head grid-bg app-head"><div class="wrap">
-  <div class="post-kicker"><span class="sq" aria-hidden="true"></span>Project / Visualization</div>
-  <h1 class="post-title app-title">Image Embedding Viz<span class="accent">every image, placed by its embedding</span></h1>
-  <p class="page-sub">Each dot is one image, placed by a 2-D projection of its embedding. Drag across the plot to select points and see their images, switch the projection, or colour the points by an attribute.</p>
-  <div class="byline"><span class="by-author">Prince Osei Aboagye</span><a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+  <div class="post-kicker"><span class="sq" aria-hidden="true"></span>Research / SCI Institute, University of Utah</div>
+  <h1 class="post-title app-title">Latent Space Visualization of Designs<span class="accent">a design space that predicts performance</span></h1>
+  <p class="page-sub">This is my research at the SCI Institute, University of Utah, from 2019 to 2020. I trained a neural network that places each design in a 2-D space shaped by both its geometry and its simulated performance. Below, 5,434 supershape particles sit in that space and in 13 other layouts.</p>
+  <p class="page-sub">Drag across the plot to select particles and see them. You can also switch the layout, or colour the points by a parameter or a performance value.</p>
+  <div class="byline"><span class="by-author">Prince Osei Aboagye</span><span>Advised by Dr. Ross Whitaker</span><a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
 </div></section>
 
 <div class="wrap tool">
@@ -86,6 +87,72 @@ document.documentElement.setAttribute('data-theme',t)})();
     </section>
   </div>
 </div>
+
+<section class="wrap explain" aria-labelledby="explain-title">
+  <div class="kicker">// What the options mean</div>
+  <h2 id="explain-title" class="research-title">Reading the controls</h2>
+  <p class="explain-lead">Hover over any button to see what it means. The tables below list every option.</p>
+
+  <h3>Projection</h3>
+  <div class="table-wrap"><table class="explain-table">
+    <thead><tr><th>Option</th><th>What it shows</th></tr></thead>
+    <tbody>
+      <tr><td><code>LatentSpace</code></td><td>My CNN design space. It is the 2-D bottleneck of my 3-D CNN, trained to predict each particle's performance from its shape.</td></tr>
+      <tr><td><code>PCA 1-2</code> to <code>PCA 3-4</code></td><td>PCA of the five simulated performance values, standardized. Each view shows two of the first four components.</td></tr>
+      <tr><td><code>PCA</code></td><td>A second principal component analysis layout.</td></tr>
+      <tr><td><code>t-SNE</code></td><td>A nonlinear layout that keeps close neighbours together.</td></tr>
+      <tr><td><code>ISOMAP</code></td><td>Isomap, a nonlinear layout that keeps distances measured along the data.</td></tr>
+      <tr><td><code>AutoEncoLatentSpace1-ELU</code><br><code>AutoEncoLatentSpace2-SELU</code></td><td>The latent spaces of two autoencoders, one with ELU and one with SELU activations.</td></tr>
+      <tr><td><code>…_tSNE</code></td><td>t-SNE of that autoencoder's latent space.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Colour by and Sort by</h3>
+  <div class="table-wrap"><table class="explain-table">
+    <thead><tr><th>Option</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><code>None</code></td><td>Plain points, with no colour.</td></tr>
+      <tr><td><code>X-Axis</code>, <code>Y-Axis</code></td><td>The point's position in the current projection.</td></tr>
+      <tr><td><code>m</code></td><td>Supershape symmetry, roughly the number of lobes.</td></tr>
+      <tr><td><code>n3</code></td><td>Supershape exponent on the sine term.</td></tr>
+      <tr><td><code>a</code>, <code>b</code></td><td>Supershape parameters that scale the cosine and the sine term.</td></tr>
+      <tr><td><code>n1</code>, <code>n2</code></td><td>Supershape exponents that are the same for every particle, 3.4 and 4.25.</td></tr>
+      <tr><td><code>eta</code>, <code>lambda</code></td><td>Simulation settings that are the same for every particle, η = 25 and λ = 600.</td></tr>
+      <tr><td><code>max_field</code>, <code>avg_field</code></td><td>The maximum and the average field value in the simulation.</td></tr>
+      <tr><td><code>scattering</code><br><code>extinction</code><br><code>absorption</code></td><td>How strongly the particle scatters light, the light it removes in total, and the light it absorbs. All three are natural logs.</td></tr>
+      <tr><td><code>true_…</code></td><td>The value from the simulation.</td></tr>
+      <tr><td>No prefix</td><td>My CNN's prediction of the value, in the <code>LatentSpace</code>, <code>t-SNE</code>, <code>ISOMAP</code> and <code>PCA</code> projections.</td></tr>
+      <tr><td><code>pred_…</code></td><td>The autoencoder's prediction, in the autoencoder projections.</td></tr>
+      <tr><td><code>MSE</code></td><td>The model's prediction error for the particle. For my CNN, it is the mean squared error of its five performance predictions.</td></tr>
+      <tr><td><code>Distance To Selection</code></td><td>How far each particle is from the one you selected. It appears once you select a particle.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="wrap research" aria-labelledby="research-title">
+  <div class="kicker">// The research</div>
+  <h2 id="research-title" class="research-title">Learning a design space that knows performance</h2>
+
+  <h3>The problem</h3>
+  <p>New manufacturing methods, such as additive manufacturing and engineered nanoparticles, open up huge spaces of possible designs. Simulation can score each design, but engineers still need to see how shape and performance relate, and to steer the search. I set out to build a low-dimensional design space that shows both at once.</p>
+
+  <h3>Why I learned the space</h3>
+  <p>The particles are generated from six shape parameters, m, n1, n2, n3, a and b. PCA with a Euclidean distance recovers only that parameter space. I wanted a space that depends on the design parameters while best predicting performance, so I trained a network to build it.</p>
+
+  <h3>The data</h3>
+  <p>Each design is a supershape particle, turned into a 3-D voxel volume. For each one, a numerical simulation gives its optical response: the maximum and average field, scattering, extinction and absorption. The dataset here holds 5,434 particles with their parameters, these values, the network's predictions and its error.</p>
+
+  <h3>The model</h3>
+  <p>A 3-D convolutional network reads each volume. A bottleneck of two neurons forms the design space, and a regression head on top predicts the five performance values. The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an R² of about 0.9.</p>
+
+  <h3>What the space shows</h3>
+  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by true or predicted scattering shows where the network is accurate. I also computed PCA, t-SNE, ISOMAP and autoencoder layouts of the same particles for comparison, and all of them are in the viewer.</p>
+
+  <h3>Steering designs</h3>
+  <p>On top of the trained network, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs gradient ascent or descent through the network and proposes improved shapes. It ran as a separate web app, which is no longer online.</p>
+
+  <p class="research-note">The interactive viewer on this page is adapted from an open-source visualization app and restyled for this site.</p>
+</section>
 </main>
 <footer class="footer">
   <div class="wrap footer-in">

@@ -52,6 +52,7 @@ export class OptionSelect {
 			.data(this.data)
 			.join("button")
 			.text(d => d.displayName)
+			.attr("data-tip", d => d.tip || null)
 			.attr("type", "button")
 			.classed("optionButton", true)
 			.classed("selected", (d, i) => defaultSelection === i)

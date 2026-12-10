@@ -1,6 +1,7 @@
 import * as d3 from 'd3';
 import {SvgSelection, HtmlSelection, Margin, ButtonProps} from './lib/DevLibTypes';
 import {pointWithImage, attributeSelector} from './types';
+import {attributeTip} from './labels';
 import { AttributeData } from './AttributeData';
 import {OptionSelect} from './lib/OptionSelect';
 import {ColorScaleLegend} from './ColorScaleLegend';
@@ -308,6 +309,7 @@ export class ScatterPlotWithImage {
 
 		let newButton: ButtonProps = {
 			displayName: distanceButtonName,
+			tip: attributeTip(distanceButtonName),
 			callback: () => this.onChangeToDistanceToSelection(point)
 		};
 		this.colorMapSelect.replaceButton(distanceButtonName, newButton);
