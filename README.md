@@ -31,4 +31,4 @@ You need Node.js with npm, and Python 3 for the local web server.
 
 ## Credits
 
-Originally written by Devin Lange ([Dev-Lan/image-embedding-viz](https://github.com/Dev-Lan/image-embedding-viz)). The example dataset comes from the original project's public data.
+The example dataset, Supershape Particles, comes from the research project Latent Space Visualization of Designs. The interactive scatter-plot app started from an open-source project released under the ISC licence, and its original commits are kept in this repository's history.
