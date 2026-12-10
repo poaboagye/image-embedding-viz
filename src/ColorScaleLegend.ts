@@ -17,10 +17,11 @@ export class ColorScaleLegend {
 			.attr("x2", "0%")
 			.attr("y2", "0%");
 
-		this.container.append("rect")
+		this._gradientRectSelect = this.container.append("rect")
 			.attr("width", width)
 			.attr("height", height)
 			.attr("fill", 'url("#gradient")')
+			.classed("legendGradient", true);
 
 		this.container.append("rect")
 			.attr("width", width)
@@ -38,6 +39,7 @@ export class ColorScaleLegend {
 
 		this._axisGroupSelect = this.container.append("g")
 			.attr("transform", `translate(${width + axisLabelPad}, 0)`)
+			.classed("legendAxis", true);
 
 		this._brush = d3.brushY()
 			.extent([[0, 0], [this.width, this.height]])
@@ -58,6 +60,11 @@ export class ColorScaleLegend {
 	private _linearGradientSelect : SvgSelection;
 	public get linearGradientSelect() : SvgSelection {
 		return this._linearGradientSelect;
+	}
+
+	private _gradientRectSelect : SvgSelection;
+	public get gradientRectSelect() : SvgSelection {
+		return this._gradientRectSelect;
 	}
 
 	private _axisGroupSelect : SvgSelection;
@@ -119,6 +126,21 @@ export class ColorScaleLegend {
 		{
 			this.moveBrush(null);
 		}
+	}
+
+	// Changes the legend's height so it fits the space the plot leaves for it. Call it before onDataChange, which draws
+	// the axis for the current height.
+	public resize(height: number): void
+	{
+		if (height === this.height)
+		{
+			return;
+		}
+		this._height = height;
+		this.gradientRectSelect.attr("height", height);
+		this.brush.extent([[0, 0], [this.width, height]]);
+		this.container.call(this.brush);
+		this.updateShadedOutRegion(0, height);
 	}
 
 	public hideLegend(): void

@@ -4,6 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "node -e \"const fs = require('fs'); fs.mkdirSync('dist', {recursive: true}); fs.copyFileSync('src/index.html', 'dist/index.html')\" && browserify src/main.ts -p tsify --debug -o dist/bundle.js",
+    "watch": "gulp",
+    "typecheck": "tsc --noEmit -p .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "Devin Lange",

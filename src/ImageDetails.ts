@@ -152,10 +152,7 @@ export class ImageDetails {
 		let rect: DOMRect | ClientRect = enterElement.getBoundingClientRect();
 		this.detailsContainerSelect.html(null)
 			.classed("noDisp", false)
-			.attr("style", 
-				`top: ${rect.bottom + 10}px;
-				left: ${rect.left}px`
-				);
+			.attr("style", "top: 0px; left: 0px");
 
 		this.detailsContainerSelect.append("h4")
 			.text(d.image);
@@ -170,6 +167,18 @@ export class ImageDetails {
 			this.detailsContainerSelect.append("p")
 				.text(`${attrObj.displayName}: ${attrObj.value}`);
 		}
+
+		// The popup is position: fixed (styles/app.css), so it is placed in viewport coordinates: under the image, or
+		// above it when there is no room below, and kept inside the window.
+		const gap = 10;
+		const popupRect: DOMRect | ClientRect = this.detailsContainerSelect.node().getBoundingClientRect();
+		let top = rect.bottom + gap;
+		if (top + popupRect.height > window.innerHeight - gap)
+		{
+			top = Math.max(gap, rect.top - gap - popupRect.height);
+		}
+		const left = Math.max(gap, Math.min(rect.left, window.innerWidth - popupRect.width - gap));
+		this.detailsContainerSelect.attr("style", `top: ${top}px; left: ${left}px`);
 	}
 
 	private onMouseLeave() {
@@ -269,19 +278,9 @@ export class ImageDetails {
 
 	public onWindowResize(): void
 	{
+		// The image grid's scroll area is sized by the page layout (styles/app.css), so a resize only clears the grid;
+		// the scatter plot then sends the selection again.
 		this.onBrushSelectionChange([]);
-		let parentElement = this.outerContainer.parentNode as Element;
-		let rect: DOMRect | ClientRect = parentElement.getBoundingClientRect();
-		let remainingHeight = rect.height;
-		for (let child of parentElement.children)
-		{
-			if (child.id !== this.outerContainerId)
-			{
-				let rect: DOMRect | ClientRect = child.getBoundingClientRect();
-				remainingHeight -= rect.height;
-			}
-		}
-		d3.select("#" + this.outerContainerId).attr("style", `max-height:${remainingHeight}px;`);
 	}
 
 	public sortImages(): void

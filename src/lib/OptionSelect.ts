@@ -22,7 +22,8 @@ export class OptionSelect {
 	private clearSelectedButton(): void
 	{
 		this.containerSelect.selectAll(".selected")
-			.classed("selected", false);
+			.classed("selected", false)
+			.attr("aria-pressed", "false");
 	}
 
 	public onDataChange(data: ButtonProps[], defaultSelection?: number): void
@@ -51,8 +52,10 @@ export class OptionSelect {
 			.data(this.data)
 			.join("button")
 			.text(d => d.displayName)
+			.attr("type", "button")
 			.classed("optionButton", true)
 			.classed("selected", (d, i) => defaultSelection === i)
+			.attr("aria-pressed", (d, i) => defaultSelection === i ? "true" : "false")
 			.on("click", function(buttonProps: ButtonProps)
 			{
 				if ((this as HTMLElement).classList.contains("selected"))
@@ -61,7 +64,9 @@ export class OptionSelect {
 				}
 				thisOptionSelect.clearSelectedButton();
 				buttonProps.callback();
-				d3.select(this).classed("selected", true);
+				d3.select(this)
+					.classed("selected", true)
+					.attr("aria-pressed", "true");
 			});
 	}
 

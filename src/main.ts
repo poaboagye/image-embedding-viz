@@ -5,6 +5,7 @@ import { AttributeData } from './AttributeData';
 import { DatasetSelector, DatasetAttributes, ProjectionAttributes} from './DatasetSelector';
 import { pointWithImage, imageLookup } from './types';
 import { scaleBand, color } from 'd3';
+import { onThemeChange } from './theme';
 
 let scatterPlot: ScatterPlotWithImage = new ScatterPlotWithImage("scatterPlot", "selectedPointContainer", onBrushSelectionChange);
 let imageDetails: ImageDetails = new ImageDetails("outerImageDetailsContainer", "innerImageDetailsContainer","selectedPointContainer", "sortByContainer", onPointSelectionChange);
@@ -15,11 +16,8 @@ let currentDatasetDisplayName: string;
 let currentProjectionDisplayName: string;
 
 
-let baseFolder = "http://www.sci.utah.edu/~devin/data/image-embedding-data/";
-if (location.hostname === "localhost" || location.hostname === "127.0.0.1")
-{
-	baseFolder = "../myData/image-embedding-data/";
-}
+// The example data ships with the app in data/, so the same build works locally and on GitHub Pages.
+let baseFolder = "../data/image-embedding-data/";
 
 d3.json(baseFolder + 'examples.json').then(data =>
 {
@@ -71,7 +69,24 @@ function onDatasetChange(dataAttr: DatasetAttributes, projAttr?: ProjectionAttri
 
 async function maybeLoadDistanceMatrix(dataAttr: DatasetAttributes, dataFolder: string): Promise<void>
 {
-	if (dataAttr.distanceMatrixFilename)
+	const parts = dataAttr.distanceMatrixFileParts;
+	if (parts && parts.length > 0)
+	{
+		// A large matrix is stored in parts so each file stays under GitHub's file size limit.
+		Promise.all(parts.map(part => d3.buffer(dataFolder + part))).then((buffers: ArrayBuffer[]) =>
+		{
+			const totalBytes = buffers.reduce((sum, buffer) => sum + buffer.byteLength, 0);
+			const joined = new Uint8Array(totalBytes);
+			let offset = 0;
+			for (const buffer of buffers)
+			{
+				joined.set(new Uint8Array(buffer), offset);
+				offset += buffer.byteLength;
+			}
+			attributeData.addDistanceMatrixFromArray(new Float32Array(joined.buffer));
+		});
+	}
+	else if (dataAttr.distanceMatrixFilename)
 	{
 		d3.buffer(dataFolder + dataAttr.distanceMatrixFilename).then((data: ArrayBuffer) =>
 		{
@@ -175,10 +190,18 @@ function downloadFileFromText(filename: string, text: string): void
 	document.body.removeChild(tempEl);
 }
 
+// Redraw at the new size once the window has stopped changing size, rather than on every resize event.
+let resizeTimer: number;
 window.onresize = () => {
-	imageDetails.onWindowResize();
-	scatterPlot.onWindowResize();
+	window.clearTimeout(resizeTimer);
+	resizeTimer = window.setTimeout(() => {
+		imageDetails.onWindowResize();
+		scatterPlot.onWindowResize();
+	}, 150);
 }
+
+// Point colours come from the theme's CSS variables, so repaint them when the light/dark toggle is used.
+onThemeChange(() => scatterPlot.onThemeChange());
 
 window.onkeydown = (ev: KeyboardEvent) =>
 {

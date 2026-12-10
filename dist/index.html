@@ -1,61 +1,116 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8" />
-        <title>Image Embedding Viz</title>
-        <link rel="stylesheet" type="text/css" href="../styles/DevlibUtil.css">
-        <link rel="stylesheet" type="text/css" href="../styles/layoutStyle.css">
-        <link rel="stylesheet" type="text/css" href="../styles/scatterPlotStyle.css">
-        <link rel="stylesheet" type="text/css" href="../styles/imageDetailStyle.css">
-        <link rel="stylesheet" type="text/css" href="../styles/datasetSelectorStyle.css">
-        <script src="https://kit.fontawesome.com/de8d467ef5.js"></script>
-    </head>
-    <body>
-        <div class="verticalFlex outerContainer">
-            <div class="horizontalFlex exampleSetContainer staticSize">
-                <div class="horizontalFlex">
-                    <div><h3 class="dataSelectHeader">Datasets:</h3></div>
-                    <div id="examplesContainer" class="buttonContainer"></div>
-                </div>
-                <div class="horizontalFlex">
-                    <div><h4 class="dataSelectHeader">Projection:</h4></div>
-                    <div id="projectionSelectContainer" class="buttonContainer"></div>
-                </div>
-            </div>
-        	<div class="horizontalFlex fillRestOfSpace">
-    			<div class="growTo800">
-                    <div class="horizontalFlex">
-                        <div><h5 class="dataSelectHeader">Attribute:</h5></div>
-                       <div id="attributeSelectContainer" class="buttonContainer"></div>
-                    </div>
-        			<svg id="scatterPlot" class="vizContainer">
-        				
-        			</svg>
-    			</div>
-    			<div>
-                    <h3 class="myHeader">Selected: <span id="numSelected" class="numSelectedNumber">0</span></h3>
-                    <div class="horizontalFlex paddingBottom">
-                        <div><h4 class="dataSelectHeader">Sort by:</h4></div>
-                        <div id="sortByContainer" class="buttonContainer"></div>
-                    </div>
-                    <div class="horizontalFlex">
-                        <button id="exportSubsetButton" class="exportSubsetButton">Export Subset</button>
-                    </div>
-                    <div id="outerImageDetailsContainer" class="imageDetailContainer">
-                        <div class="horizontalLine marginBot"></div>
-                        <div id="innerImageDetailsContainer" class="">
-                            
-                        </div>
-                        <div class="horizontalLine marginTop"></div>
-                    </div>
-                    <div id="detailsContainerPopup" class="detailsContainerPopup noDisp"></div>
-                    <div id="selectedPointContainer" class="selectedPointContainer noDisp">
-                        <div class="selectedImageContainer"></div>
-                        <a class="launchOptimizeShapeLink" target="_blank" href="http://shapeoptimize.sci.utah.edu:8501/">Optimize Shape <i class="fas fa-external-link-alt"></i></a>
-                    </div>
-    			</div>
-        	</div>
-       </div>
-        <script src="bundle.js"></script>
-    </body>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Embedding Viz · Prince Osei Aboagye</title>
+<meta name="description" content="An interactive scatter plot of image embeddings: select points to see their images, switch between projections and colour the points by an attribute.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235a52d5'/%3E%3Ctext x='32' y='44' font-family='Georgia, serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
+<script>
+(function(){ var t=null;var q=(location.search.match(/[?&]theme=(light|dark)/)||[])[1];try{t=q||localStorage.getItem('theme')}catch(e){t=q||null}
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../styles/site-theme.css">
+<link rel="stylesheet" href="../styles/app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="https://poaboagye.github.io/">Prince Osei Aboagye</a>
+    <nav class="nav" aria-label="Main">
+      <a href="https://poaboagye.github.io/blog/">Blog</a>
+      <a href="https://poaboagye.github.io/guide/">Guide</a>
+      <a href="https://poaboagye.github.io/reference/">Reference</a>
+      <a href="https://poaboagye.github.io/projects/" aria-current="true">Projects</a>
+      <button class="theme-toggle" type="button" aria-label="Switch between light and dark"><span class="tt-icon" aria-hidden="true">☾</span><span class="tt-label">Night</span></button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<section class="page-head grid-bg app-head"><div class="wrap">
+  <div class="post-kicker"><span class="sq" aria-hidden="true"></span>Project / Visualization</div>
+  <h1 class="post-title app-title">Image Embedding Viz<span class="accent">every image, placed by its embedding</span></h1>
+  <p class="page-sub">Each dot is one image, placed by a 2-D projection of its embedding. Drag across the plot to select points and see their images, switch the projection, or colour the points by an attribute.</p>
+  <div class="byline"><span class="by-author">Prince Osei Aboagye</span><span>Original app by Devin Lange</span><a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+</div></section>
+
+<div class="wrap tool">
+  <section class="panel controls" aria-label="Plot controls">
+    <div class="control-row">
+      <div class="control-label" id="datasetLabel">Dataset</div>
+      <div id="examplesContainer" class="buttonContainer" role="group" aria-labelledby="datasetLabel"></div>
+    </div>
+    <div class="control-row">
+      <div class="control-label" id="projectionLabel">Projection</div>
+      <div id="projectionSelectContainer" class="buttonContainer" role="group" aria-labelledby="projectionLabel"></div>
+    </div>
+    <div class="control-row">
+      <div class="control-label" id="colourLabel">Colour by</div>
+      <div id="attributeSelectContainer" class="buttonContainer" role="group" aria-labelledby="colourLabel"></div>
+    </div>
+  </section>
+
+  <div class="tool-grid">
+    <section class="panel plot-panel" aria-label="Scatter plot">
+      <div class="panel-head">
+        <span class="panel-label">Embedding</span>
+        <span class="panel-hint">Drag to select · hold <kbd>Shift</kbd> to pan and zoom · drag the colour bar to filter</span>
+      </div>
+      <div class="plot-area">
+        <svg id="scatterPlot" class="vizContainer" role="img" aria-label="Scatter plot of the images, one dot per image"></svg>
+        <div id="selectedPointContainer" class="selectedPointContainer noDisp">
+          <div class="selectedImageContainer"></div>
+          <a class="launchOptimizeShapeLink" target="_blank" rel="noopener" href="http://shapeoptimize.sci.utah.edu:8501/">Optimize Shape <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel sel-panel" aria-label="Selected images">
+      <div class="panel-head">
+        <h2 class="sel-title">Selected: <span id="numSelected" class="numSelectedNumber">0</span></h2>
+        <button id="exportSubsetButton" class="exportSubsetButton" type="button">Export Subset</button>
+      </div>
+      <div class="sort-row">
+        <div class="control-label" id="sortLabel">Sort by</div>
+        <div id="sortByContainer" class="buttonContainer" role="group" aria-labelledby="sortLabel"></div>
+      </div>
+      <div id="outerImageDetailsContainer" class="imageDetailContainer">
+        <div id="innerImageDetailsContainer" class="imageGrid"></div>
+      </div>
+      <div id="detailsContainerPopup" class="detailsContainerPopup noDisp"></div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="footer">
+  <div class="wrap footer-in">
+    <span>© 2026 Prince Osei Aboagye</span>
+    <span class="footer-links"><a href="https://poaboagye.github.io/projects/">Projects</a> · <a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code</a> · <a href="https://github.com/poaboagye" target="_blank" rel="noopener">GitHub</a></span>
+  </div>
+</footer>
+<script>
+(function () {
+  // Light/dark toggle, as on the site: the choice is saved and the button names the theme it switches to.
+  var root = document.documentElement, button = document.querySelector('.theme-toggle');
+  function label() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    button.querySelector('.tt-icon').textContent = dark ? '☀' : '☾';
+    button.querySelector('.tt-label').textContent = dark ? 'Day' : 'Night';
+  }
+  label();
+  button.addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    label();
+  });
+})();
+</script>
+<script src="bundle.js"></script>
+</body>
 </html>

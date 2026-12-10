@@ -5,7 +5,7 @@
         "src/ImageDetails.ts",
         "src/DatasetSelector.ts",
         "src/types.ts",
-        "../lib/DevLibTypes"
+        "src/lib/DevLibTypes.ts"
     ],
     "compilerOptions": {
         "noImplicitAny": true,

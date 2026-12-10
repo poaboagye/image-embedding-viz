@@ -9,6 +9,7 @@ export interface DatasetAttributes
 	imageWidth: number,
 	imageHeight: number,
 	distanceMatrixFilename?: string,
+	distanceMatrixFileParts?: string[],
 	projectionList: ProjectionAttributes[]
 }
 

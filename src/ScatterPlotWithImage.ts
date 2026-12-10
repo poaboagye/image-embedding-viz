@@ -4,6 +4,12 @@ import {pointWithImage, attributeSelector} from './types';
 import { AttributeData } from './AttributeData';
 import {OptionSelect} from './lib/OptionSelect';
 import {ColorScaleLegend} from './ColorScaleLegend';
+import {sequentialInterpolator} from './theme';
+
+// Height of the selected-image card around its thumbnail: borders, padding, gap and the Optimize Shape link.
+// It must match .selectedPointContainer in styles/app.css; the colour legend is placed under the card.
+const SELECTED_CARD_CHROME = 50;
+const SELECTED_CARD_INSET = 12;
 
 export class ScatterPlotWithImage {
 	
@@ -156,6 +162,12 @@ export class ScatterPlotWithImage {
 		return this._colorSelector;
 	}
 
+	// The image whose distances colour the points when "Distance To Selection" is chosen.
+	private _distanceColorPoint : pointWithImage | null;
+	public get distanceColorPoint() : pointWithImage | null {
+		return this._distanceColorPoint;
+	}
+
 	public onDataChange(data: pointWithImage[], attributeData: AttributeData, projectionSwitchOnly: boolean, resetView: boolean, fromResize = false): void
 	{
 		this._data = data;
@@ -174,21 +186,19 @@ export class ScatterPlotWithImage {
 			this._colorSelector = null;
 		}
 
-		// position color scale legend since it depends on the size of the thumbnails
+		// The selected-image card sits in the plot's top-right corner (its parent, .plot-area, is positioned), and the
+		// colour scale legend goes under it, so the legend's position depends on the size of the thumbnails.
+		this.selectedPointContainerSelect
+			.style("top", `${SELECTED_CARD_INSET}px`)
+			.style("right", `${SELECTED_CARD_INSET}px`);
+
 		const legendPadding = 10;
-		this.colorLegendGroupSelect.attr("transform", 
-			`translate(
-				${this.margin.left + this.width + legendPadding},
-				${this.margin.top + this.attributeData.imageHeight + legendPadding})`
-		)
-
-		let top: number = this.svgSelect.node().getBoundingClientRect().top;
-
-		this.selectedPointContainerSelect.attr('style', 
-			`left: ${legendPadding + this.margin.right + this.width - this.attributeData.imageWidth}px;
-			top: ${legendPadding + top}px;`
-			);
-		// this.selectedPointContainerSelect.attr('left', `${this.margin.top}px`);
+		const legendTop = SELECTED_CARD_INSET + this.attributeData.imageHeight + SELECTED_CARD_CHROME + legendPadding;
+		const svgHeight = this.height + this.margin.top + this.margin.bottom;
+		this.colorScaleLegend.resize(Math.max(60, Math.min(400, svgHeight - legendTop - this.margin.bottom)));
+		this.colorLegendGroupSelect.attr("transform",
+			`translate(${this.margin.left + this.width + legendPadding}, ${legendTop})`
+		);
 
 		let minX = d3.min(this.data, d => d.x);
 		let maxX = d3.max(this.data, d => d.x);
@@ -223,45 +233,64 @@ export class ScatterPlotWithImage {
 			this.brush1dHandler(null);
 		}
 
-		if (key === "None")
-		{
-			this.setNoColorMap();
-			return
-		}
-
-		let domain: [number, number] = this.attributeData.getMinMax(key);
-		let colorScale = d3.scaleSequential(d3.interpolateWarm)
-			.domain(domain);
-
-		this.colorScaleLegend.onDataChange(colorScale, fromResize);
-
-		this.mainGroupSelect.selectAll("circle")
-			.data(this.data, (d: pointWithImage) => d.image)
-			.join("circle")
-			.attr("fill", d => colorScale(this.colorSelector(d)))
-			.attr("fill-opacity", "1");
+		this.applyColorMap(fromResize);
 	}
 
 	private onChangeToDistanceToSelection(d: pointWithImage): void
 	{
 		this._currentAttributeKey = "distanceTo-" + d.image;
 		this._colorSelector = null;
-		let distanceToPoint = d.distanceTo;
+		this._distanceColorPoint = d;
 		this.brush1dHandler(null);
-		let min: number = d3.min(distanceToPoint);
-		let max: number = d3.max(distanceToPoint);
-		let domain: [number, number] = [min, max];
+		this.applyColorMap(false);
+	}
 
-		let colorScale = d3.scaleSequential(d3.interpolateWarm)
+	// Colours the points and the legend for the current "Colour by" choice: none, an attribute, or the distance to the
+	// selected image. The colours are read from the theme each time (see theme.ts), so this also repaints after a theme
+	// change. keepLegendBrush keeps the legend's value filter, as when redrawing after a resize.
+	private applyColorMap(keepLegendBrush: boolean): void
+	{
+		const colorMapped = this.currentAttributeKey !== "None";
+		this.svgSelect.classed("colorMapped", colorMapped);
+		if (!colorMapped)
+		{
+			this.setNoColorMap();
+			return;
+		}
+
+		let valueOfPoint: (d: pointWithImage, i: number) => number;
+		let domain: [number, number];
+		if (this.colorSelector)
+		{
+			valueOfPoint = d => this.colorSelector(d);
+			domain = this.attributeData.getMinMax(this.currentAttributeKey);
+		}
+		else
+		{
+			const distanceToPoint = this.distanceColorPoint.distanceTo;
+			valueOfPoint = (d, i) => distanceToPoint[i];
+			domain = [d3.min(distanceToPoint), d3.max(distanceToPoint)];
+		}
+
+		let colorScale = d3.scaleSequential(sequentialInterpolator())
 			.domain(domain);
 
-		this.colorScaleLegend.onDataChange(colorScale, false);
+		this.colorScaleLegend.onDataChange(colorScale, keepLegendBrush);
 
 		this.mainGroupSelect.selectAll("circle")
 			.data(this.data, (d: pointWithImage) => d.image)
 			.join("circle")
-			.attr("fill", (d, i) => colorScale(distanceToPoint[i]))
+			.attr("fill", (d, i) => colorScale(valueOfPoint(d, i)))
 			.attr("fill-opacity", "1");
+	}
+
+	// Repaints the colour-mapped points and legend in the new theme's colours, keeping the selection and the filter.
+	public onThemeChange(): void
+	{
+		if (this.data && this.attributeData)
+		{
+			this.applyColorMap(true);
+		}
 	}
 
 	public onSelectedPointChange(point: pointWithImage | null): void
@@ -312,7 +341,7 @@ export class ScatterPlotWithImage {
 
 		this._mainGroupSelect = this.svgSelect.append("g");
 		this.mainGroupSelect
-			.attr("transform", `translate(${this.margin.top}, ${this.margin.left})`)
+			.attr("transform", `translate(${this.margin.left}, ${this.margin.top})`)
 			.attr("width", this.width)
 			.attr("height", this.height)
 			.classed("mainGroup", true);
@@ -472,7 +501,7 @@ export class ScatterPlotWithImage {
 
 	private updateZoom(): void
 	{
-		this.mainGroupSelect.attr("transform", `translate(${this.margin.top}, ${this.margin.left}) ` + this.lastTransform.toString());
+		this.mainGroupSelect.attr("transform", `translate(${this.margin.left}, ${this.margin.top}) ` + this.lastTransform.toString());
 
 		if (this.lastSelection)
 		{
@@ -523,6 +552,12 @@ export class ScatterPlotWithImage {
 
 	public onWindowResize(): void
 	{
+		if (!this.data || !this.attributeData)
+		{
+			// No data yet: only refit the empty plot to its panel.
+			this.initialize();
+			return;
+		}
 		this.zoomRectSelect.call(this.zoom.transform, d3.zoomIdentity);
 
 		this.initialize();
