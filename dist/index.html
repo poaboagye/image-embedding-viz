@@ -120,9 +120,9 @@ document.documentElement.setAttribute('data-theme',t)})();
   <p>For comparison, I also computed four other kinds of layout. PCA here projects the five performance values onto their main directions of variance. <b>t-SNE</b> (t-distributed stochastic neighbour embedding) and <b>Isomap</b> are nonlinear layouts that keep neighbours and distances along the data intact. An <b>autoencoder</b> compresses its input into a small latent layer, and the viewer has two of them.</p>
 
   <h3>Steering designs</h3>
-  <p>On top of the trained 3D CNN, I built a shape optimizer: give it a shape, and it gives you a better one. You pick a starting shape and a goal, such as higher absorption, and it runs <b>gradient ascent</b> or descent through the CNN. Gradient ascent repeatedly nudges the shape in the direction that raises the CNN's predicted value the most. The optimizer ran as a separate web app, which is no longer online.</p>
+  <p>On top of the trained 3D CNN, I built a shape optimizer: give it a shape, and it gives you a better one. You pick a starting shape and a goal, such as higher absorption, and it runs <b>gradient ascent</b> or descent through the CNN. Gradient ascent repeatedly nudges the shape in the direction that raises the CNN's predicted value the most. The optimizer ran as a separate web app, which is no longer online, but you can see it working in <a href="#demo" data-demo-time="471.2">the demo below, from 7:51</a>.</p>
 
-  <h3>Demo</h3>
+  <h3 id="demo">Demo</h3>
   <p>In July 2020 I recorded a ten-minute walk-through of this research. It covers the data, the CNN and its results, the design space in an earlier version of this viewer, and the shape optimizer. English captions are available.</p>
   <video class="demo-video" controls preload="metadata" poster="../media/latent-space-demo-poster.jpg">
     <source src="../media/latent-space-demo.mp4" type="video/mp4">
@@ -154,6 +154,20 @@ document.documentElement.setAttribute('data-theme',t)})();
     root.setAttribute('data-theme', t);
     try { localStorage.setItem('theme', t); } catch (e) {}
     label();
+  });
+})();
+(function () {
+  // Links with data-demo-time play the demo video from that moment; without scripts they still scroll to #demo.
+  var video = document.querySelector('.demo-video');
+  if (!video) return;
+  document.addEventListener('click', function (e) {
+    var link = e.target.closest && e.target.closest('a[data-demo-time]');
+    if (!link) return;
+    e.preventDefault();
+    video.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    video.currentTime = parseFloat(link.getAttribute('data-demo-time'));
+    var playing = video.play();
+    if (playing && playing.catch) playing.catch(function () {});
   });
 })();
 </script>
