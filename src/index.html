@@ -112,14 +112,23 @@ document.documentElement.setAttribute('data-theme',t)})();
 
   <h3>The model</h3>
   <p>A CNN learns small filters and slides them across its input to detect local patterns. My 3D CNN slides its filters through all three dimensions of each voxel volume. A <b>bottleneck</b> of just two neurons forces it to compress each design into two numbers, and those two numbers form the design space. A <b>regression head</b>, the layers on top of the bottleneck, then predicts the five performance values.</p>
-  <p>The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an <b>R²</b> of about 0.9. R², the coefficient of determination, is the share of the variance in the true values that the predictions explain.</p>
+  <p>The volumes did not fit in memory, so training streamed them from disk one at a time. Streaming was slow, so I trained for only four epochs. Training and validation error both fell steadily, and four epochs were enough.</p>
+  <p>Predicted and true performance agreed with an <b>R²</b> of about 0.9. R², the coefficient of determination, is the share of the variance in the true values that the predictions explain. Across the 5,434 particles here, R² is 0.97 for absorption and extinction, 0.93 for scattering, and 0.87 and 0.83 for the average and maximum field.</p>
 
   <h3>What the space shows</h3>
-  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by the true or the predicted scattering shows where the CNN is accurate.</p>
+  <p>Similar shapes cluster together, and spikier shapes sit higher up. To see how accurate the CNN is, colour the points by true_scattering, then by scattering, its prediction. The two maps nearly match.</p>
   <p>For comparison, I also computed four other kinds of layout. PCA here projects the five performance values onto their main directions of variance. <b>t-SNE</b> (t-distributed stochastic neighbour embedding) and <b>Isomap</b> are nonlinear layouts that keep neighbours and distances along the data intact. An <b>autoencoder</b> compresses its input into a small latent layer, and the viewer has two of them.</p>
 
   <h3>Steering designs</h3>
-  <p>On top of the trained 3D CNN, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs <b>gradient ascent</b> or descent through the CNN. Gradient ascent repeatedly nudges the shape in the direction that raises the CNN's predicted value the most. The optimizer ran as a separate web app, which is no longer online.</p>
+  <p>On top of the trained 3D CNN, I built a shape optimizer: give it a shape, and it gives you a better one. You pick a starting shape and a goal, such as higher absorption, and it runs <b>gradient ascent</b> or descent through the CNN. Gradient ascent repeatedly nudges the shape in the direction that raises the CNN's predicted value the most. The optimizer ran as a separate web app, which is no longer online.</p>
+
+  <h3>Demo</h3>
+  <p>In July 2020 I recorded a ten-minute walk-through of this research. It covers the data, the CNN and its results, the design space in an earlier version of this viewer, and the shape optimizer. English captions are available.</p>
+  <video class="demo-video" controls preload="metadata" poster="../media/latent-space-demo-poster.jpg">
+    <source src="../media/latent-space-demo.mp4" type="video/mp4">
+    <track kind="captions" src="../media/latent-space-demo.en.vtt" srclang="en" label="English">
+    <a href="../media/latent-space-demo.mp4">Download the demo video</a>
+  </video>
 
   <p class="research-note">The interactive viewer on this page is adapted from an open-source visualization app and restyled for this site.</p>
 </section>

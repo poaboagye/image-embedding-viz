@@ -185,3 +185,4 @@ kbd {
 .research ul { margin: 0 0 14px; padding-left: 22px; max-width: var(--text); }
 .research li { font-size: 19px; line-height: 1.6; color: var(--ink-2); margin: 4px 0; }
 @media (max-width: 600px) { .research li { font-size: 18px; } .research .formula { font-size: 18px; } }
+.research .demo-video { display: block; width: 100%; height: auto; margin: 8px 0 14px; border: 1px solid var(--line); border-radius: 10px; background: #000; }
