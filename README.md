@@ -2,7 +2,7 @@
 
 Live: [poaboagye.github.io/image-embedding-viz](https://poaboagye.github.io/image-embedding-viz/)
 
-This is the interactive viewer for my research, Latent Space Visualization of Designs, at the SCI Institute, University of Utah (2019–2020), advised by Dr. Ross Whitaker. A 3-D convolutional network places supershape particles in a 2-D design space that predicts their simulated performance.
+This is the interactive viewer for my research, Latent Space Visualization of Designs, at the SCI Institute, University of Utah (2019–2020), advised by Dr. Ross Whitaker. A 3D CNN that I trained places supershape particles in a 2-D design space that predicts their simulated performance.
 
 An interactive scatter plot of image embeddings, built with TypeScript and d3. Each dot is one image, placed by a 2-D projection of its embedding. Drag across the plot to select points and see their images, switch between projections, colour the points by an attribute (drag on the colour bar to keep a range of values), sort the selected images and export the selection as a text file. Hold Shift to pan and zoom.
 

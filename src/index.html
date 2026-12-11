@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latent Space Visualization of Designs · Prince Osei Aboagye</title>
-<meta name="description" content="My research on learned design spaces. A neural network places 5,434 supershape particles in a 2-D space that predicts their performance, and you can explore it here.">
+<meta name="description" content="My research on learned design spaces. A 3D CNN places 5,434 supershape particles in a 2-D space that predicts their performance, and you can explore it here.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235a52d5'/%3E%3Ctext x='32' y='44' font-family='Georgia, serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
 <script>
 (function(){ var t=null;var q=(location.search.match(/[?&]theme=(light|dark)/)||[])[1];try{t=q||localStorage.getItem('theme')}catch(e){t=q||null}
@@ -35,7 +35,7 @@ document.documentElement.setAttribute('data-theme',t)})();
 <section class="page-head grid-bg app-head"><div class="wrap">
   <div class="post-kicker"><span class="sq" aria-hidden="true"></span>Research / SCI Institute, University of Utah</div>
   <h1 class="post-title app-title">Latent Space Visualization of Designs<span class="accent">a design space that predicts performance</span></h1>
-  <p class="page-sub">This is my research at the SCI Institute, University of Utah, from 2019 to 2020. I trained a neural network that places each design in a 2-D space shaped by both its geometry and its simulated performance. Below, 5,434 supershape particles sit in that space and in 13 other layouts.</p>
+  <p class="page-sub">This is my research at the SCI Institute, University of Utah, from 2019 to 2020. I trained a 3D CNN that places each design in a 2-D space shaped by both its geometry and its simulated performance. Below, 5,434 supershape particles sit in that space and in 13 other layouts.</p>
   <p class="page-sub">Drag across the plot to select particles and see them. You can also switch the layout, or colour the points by a parameter or a performance value.</p>
   <div class="byline"><span class="by-author">Prince Osei Aboagye</span><span>Advised by Dr. Ross Whitaker</span><a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
 </div></section>
@@ -96,19 +96,19 @@ document.documentElement.setAttribute('data-theme',t)})();
   <p>New manufacturing methods, such as additive manufacturing and engineered nanoparticles, open up huge spaces of possible designs. Simulation can score each design, but engineers still need to see how shape and performance relate, and to steer the search. I set out to build a low-dimensional design space that shows both at once.</p>
 
   <h3>Why I learned the space</h3>
-  <p>The particles are generated from six shape parameters, m, n1, n2, n3, a and b. PCA with a Euclidean distance recovers only that parameter space. I wanted a space that depends on the design parameters while best predicting performance, so I trained a network to build it.</p>
+  <p>The particles are generated from six shape parameters, m, n1, n2, n3, a and b. PCA with a Euclidean distance recovers only that parameter space. I wanted a space that depends on the design parameters while best predicting performance, so I trained a 3D CNN to build it.</p>
 
   <h3>The data</h3>
-  <p>Each design is a supershape particle, turned into a 3-D voxel volume. For each one, a numerical simulation gives its optical response: the maximum and average field, scattering, extinction and absorption. The dataset here holds 5,434 particles with their parameters, these values, the network's predictions and its error.</p>
+  <p>Each design is a supershape particle, turned into a 3-D voxel volume. For each one, a numerical simulation gives its optical response: the maximum and average field, scattering, extinction and absorption. The dataset here holds 5,434 particles with their parameters, these values, the CNN's predictions and its error.</p>
 
   <h3>The model</h3>
-  <p>A 3-D convolutional network reads each volume. A bottleneck of two neurons forms the design space, and a regression head on top predicts the five performance values. The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an R² of about 0.9.</p>
+  <p>My 3D CNN, a convolutional neural network for 3-D volumes, reads each volume. A bottleneck of two neurons forms the design space, and a regression head on top predicts the five performance values. The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an R² of about 0.9.</p>
 
   <h3>What the space shows</h3>
-  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by true or predicted scattering shows where the network is accurate. I also computed PCA, t-SNE, ISOMAP and autoencoder layouts of the same particles for comparison, and all of them are in the viewer.</p>
+  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by true or predicted scattering shows where the CNN is accurate. I also computed PCA, t-SNE, ISOMAP and autoencoder layouts of the same particles for comparison, and all of them are in the viewer.</p>
 
   <h3>Steering designs</h3>
-  <p>On top of the trained network, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs gradient ascent or descent through the network and proposes improved shapes. It ran as a separate web app, which is no longer online.</p>
+  <p>On top of the trained 3D CNN, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs gradient ascent or descent through the CNN and proposes improved shapes. It ran as a separate web app, which is no longer online.</p>
 
   <p class="research-note">The interactive viewer on this page is adapted from an open-source visualization app and restyled for this site.</p>
 </section>
