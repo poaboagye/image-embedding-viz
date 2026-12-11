@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Latent Space Visualization of Designs · Prince Osei Aboagye</title>
-<meta name="description" content="My research on learned design spaces. A 3D CNN places 5,434 supershape particles in a 2-D space that predicts their performance, and you can explore it here.">
+<meta name="description" content="My research on learned design spaces. A 3D convolutional neural network (CNN) places 5,434 supershape particles in a 2-D space that predicts their performance.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%235a52d5'/%3E%3Ctext x='32' y='44' font-family='Georgia, serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
 <script>
 (function(){ var t=null;var q=(location.search.match(/[?&]theme=(light|dark)/)||[])[1];try{t=q||localStorage.getItem('theme')}catch(e){t=q||null}
@@ -35,8 +35,8 @@ document.documentElement.setAttribute('data-theme',t)})();
 <section class="page-head grid-bg app-head"><div class="wrap">
   <div class="post-kicker"><span class="sq" aria-hidden="true"></span>Research / Scientific Computing and Imaging Institute, University of Utah</div>
   <h1 class="post-title app-title">Latent Space Visualization of Designs<span class="accent">a design space that predicts performance</span></h1>
-  <p class="page-sub">This is my research at the Scientific Computing and Imaging (SCI) Institute, University of Utah, from 2019 to 2020. I trained a 3D CNN that places each design in a 2-D space shaped by both its geometry and its simulated performance. Below, 5,434 supershape particles sit in that space and in 13 other layouts.</p>
-  <p class="page-sub">Drag across the plot to select particles and see them. You can also switch the layout, or colour the points by a parameter or a performance value.</p>
+  <p class="page-sub">This is my research at the Scientific Computing and Imaging (SCI) Institute, University of Utah, from 2019 to 2020. I trained a <b>3D convolutional neural network (CNN)</b> that places each design at a point in a 2-D space. Where a design lands depends on its shape and on how well it performs in simulation.</p>
+  <p class="page-sub">The plot shows 5,434 supershape particles in that space and in 13 other layouts for comparison. Drag across the plot to select particles and see their images. You can switch the layout, or colour the points by a shape parameter or a performance value. Hover over any option to see what it means.</p>
   <div class="byline"><span class="by-author">Prince Osei Aboagye</span><span>Advised by Dr. Ross Whitaker</span><a href="https://github.com/poaboagye/image-embedding-viz" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
 </div></section>
 
@@ -93,22 +93,33 @@ document.documentElement.setAttribute('data-theme',t)})();
   <h2 id="research-title" class="research-title">Learning a design space that knows performance</h2>
 
   <h3>The problem</h3>
-  <p>New manufacturing methods, such as additive manufacturing and engineered nanoparticles, open up huge spaces of possible designs. Simulation can score each design, but engineers still need to see how shape and performance relate, and to steer the search. I set out to build a low-dimensional design space that shows both at once.</p>
-
-  <h3>Why I learned the space</h3>
-  <p>The particles are generated from six shape parameters, m, n1, n2, n3, a and b. PCA with a Euclidean distance recovers only that parameter space. I wanted a space that depends on the design parameters while best predicting performance, so I trained a 3D CNN to build it.</p>
+  <p>New manufacturing methods, from additive manufacturing to engineered nanoparticles, can produce designs that were out of reach before. Simulation can score each design, but engineers still need to see how shape relates to performance, and to steer the search. My goal was a low-dimensional <b>design space</b>, a map of the designs, that shows both at once.</p>
 
   <h3>The data</h3>
-  <p>Each design is a supershape particle, turned into a 3-D voxel volume. For each one, a numerical simulation gives its optical response: the maximum and average field, scattering, extinction and absorption. The dataset here holds 5,434 particles with their parameters, these values, the CNN's predictions and its error.</p>
+  <p>Each design is a <b>supershape</b>, a 3-D shape built from the <b>superformula</b>. For each angle φ, the superformula gives the distance <i>r</i> from the centre, using six parameters.</p>
+  <p class="formula"><i>r</i>(φ) = ( |cos(<i>m</i>φ/4) / <i>a</i>|<sup><i>n</i><sub>2</sub></sup> + |sin(<i>m</i>φ/4) / <i>b</i>|<sup><i>n</i><sub>3</sub></sup> )<sup>−1/<i>n</i><sub>1</sub></sup></p>
+  <ul>
+    <li><b><i>m</i></b> sets the rotational symmetry, how often the pattern repeats around the shape. In general it repeats <i>m</i>/2 times, so a particle with <i>m</i> = 7.6 has about four arms. It repeats <i>m</i> times only when <i>a</i> = <i>b</i> and <i>n</i><sub>2</sub> = <i>n</i><sub>3</sub>.</li>
+    <li><b><i>n</i><sub>1</sub></b> is the outer exponent. It controls how pinched or rounded the whole shape is.</li>
+    <li><b><i>n</i><sub>2</sub> and <i>n</i><sub>3</sub></b> are the exponents on the cosine and sine terms. They shape the curvature of each lobe.</li>
+    <li><b><i>a</i> and <i>b</i></b> scale the cosine and sine terms. When they differ, the lobes become uneven.</li>
+  </ul>
+  <p>A 3-D supershape combines two such curves with the same six parameters, one around the equator and one from pole to pole. In this dataset, <i>n</i><sub>1</sub> = 3.4 and <i>n</i><sub>2</sub> = 4.25 for every particle, so <i>m</i>, <i>n</i><sub>3</sub>, <i>a</i> and <i>b</i> are what vary.</p>
+  <p>I converted each shape into a <b>voxel</b> volume, the 3-D counterpart of a pixel image, so the CNN could read it.</p>
+  <p>A numerical simulation gave each particle's optical response. It reports the maximum and average field, plus three cross-sections. The <b>scattering</b>, <b>extinction</b> and <b>absorption</b> cross-sections measure how much light the particle redirects, removes in total and absorbs. The dataset here holds 5,434 particles with their parameters, these values, the CNN's predictions and its error.</p>
+  <h3>Why I learned the space</h3>
+  <p>Each particle comes from these six shape parameters. A standard method such as <b>principal component analysis (PCA)</b>, which projects data onto its directions of largest variance, sees only that parameter space. I wanted a space that depends on the design parameters while best predicting performance. So I trained a 3D CNN to build it.</p>
 
   <h3>The model</h3>
-  <p>My 3D CNN, a convolutional neural network for 3-D volumes, reads each volume. A bottleneck of two neurons forms the design space, and a regression head on top predicts the five performance values. The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an R² of about 0.9.</p>
+  <p>A CNN learns small filters and slides them across its input to detect local patterns. My 3D CNN slides its filters through all three dimensions of each voxel volume. A <b>bottleneck</b> of just two neurons forces it to compress each design into two numbers, and those two numbers form the design space. A <b>regression head</b>, the layers on top of the bottleneck, then predicts the five performance values.</p>
+  <p>The volumes did not fit in memory, so training streamed them from disk one at a time. Predicted and true performance agreed with an <b>R²</b> of about 0.9. R², the coefficient of determination, is the share of the variance in the true values that the predictions explain.</p>
 
   <h3>What the space shows</h3>
-  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by true or predicted scattering shows where the CNN is accurate. I also computed PCA, t-SNE, ISOMAP and autoencoder layouts of the same particles for comparison, and all of them are in the viewer.</p>
+  <p>Similar shapes cluster together, and spikier shapes sit higher up. Colouring the points by the true or the predicted scattering shows where the CNN is accurate.</p>
+  <p>For comparison, I also computed four other kinds of layout. PCA here projects the five performance values onto their main directions of variance. <b>t-SNE</b> (t-distributed stochastic neighbour embedding) and <b>Isomap</b> are nonlinear layouts that keep neighbours and distances along the data intact. An <b>autoencoder</b> compresses its input into a small latent layer, and the viewer has two of them.</p>
 
   <h3>Steering designs</h3>
-  <p>On top of the trained 3D CNN, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs gradient ascent or descent through the CNN and proposes improved shapes. It ran as a separate web app, which is no longer online.</p>
+  <p>On top of the trained 3D CNN, I built a shape optimizer. Given a starting shape and a goal, such as higher absorption, it runs <b>gradient ascent</b> or descent through the CNN. Gradient ascent repeatedly nudges the shape in the direction that raises the CNN's predicted value the most. The optimizer ran as a separate web app, which is no longer online.</p>
 
   <p class="research-note">The interactive viewer on this page is adapted from an open-source visualization app and restyled for this site.</p>
 </section>

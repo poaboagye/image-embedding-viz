@@ -179,3 +179,9 @@ kbd {
 
 /* The shape optimizer it links to is offline, so the button is hidden until it is back. */
 .launchOptimizeShapeLink { display: none !important; }
+
+/* The superformula and its parameter list in the research section */
+.research .formula { font-family: var(--font-serif); font-size: 21px; color: var(--ink); text-align: center; margin: 18px 0 18px; overflow-x: auto; }
+.research ul { margin: 0 0 14px; padding-left: 22px; max-width: var(--text); }
+.research li { font-size: 19px; line-height: 1.6; color: var(--ink-2); margin: 4px 0; }
+@media (max-width: 600px) { .research li { font-size: 18px; } .research .formula { font-size: 18px; } }
